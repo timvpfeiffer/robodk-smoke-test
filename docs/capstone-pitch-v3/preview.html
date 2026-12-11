@@ -1,0 +1,248 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Capstone Pitch v3 (local preview)</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400..700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>:root {
+  --bg: #F6F5F1;
+  --ink: #16202E;
+  --body: #4A5568;
+  --accent: #C2410C;
+  --dark: #16202E;
+  --step: #223047;
+  --step-line: #34445E;
+  --light: #F3F1EC;
+  --light-soft: #BFC8D6;
+  --glow: #FF8A3D;
+}
+body { font-family: 'Inter', Arial, sans-serif; }
+section { padding: 128px; background: var(--bg); color: var(--ink); display: flex; flex-direction: column; justify-content: space-between; }
+.title { font-family: 'Space Grotesk', Arial, sans-serif; font-size: 52px; font-weight: 700; line-height: 1.1; letter-spacing: -0.5px; color: var(--ink); }
+.sub { font-size: 28px; line-height: 1.3; color: var(--body); margin-top: 8px; }
+.cols { display: grid; grid-template-columns: 500px 500px 600px; gap: 32px; }
+.col { border-top: 4px solid var(--accent); padding-top: 16px; }
+.head { font-family: 'Space Grotesk', Arial, sans-serif; font-size: 28px; font-weight: 700; line-height: 1.2; color: var(--ink); margin-bottom: 8px; }
+.txt { font-size: 24px; line-height: 1.3; color: var(--body); }
+.pains { margin: 0; padding-left: 32px; font-size: 24px; line-height: 1.3; color: var(--body); }
+.band { background: var(--dark); border-radius: 16px; padding: 24px 28px; display: flex; align-items: center; gap: 24px; }
+.band-label { width: 220px; flex: none; }
+.band-head { font-family: 'Space Grotesk', Arial, sans-serif; font-size: 32px; font-weight: 700; line-height: 1.15; color: var(--light); }
+.band-note { font-size: 24px; line-height: 1.3; color: var(--glow); margin-top: 8px; }
+.flow { flex: 1; display: flex; align-items: stretch; gap: 12px; }
+.step { flex: 1; background: var(--step); border: 2px solid var(--step-line); border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 4px; }
+.step-t { font-family: 'Space Grotesk', Arial, sans-serif; font-size: 26px; font-weight: 700; line-height: 1.2; color: var(--light); }
+.step-s { font-size: 24px; line-height: 1.25; color: var(--light-soft); }
+.step-tag { font-size: 24px; font-weight: 600; line-height: 1.25; color: var(--glow); margin-top: 8px; }
+.arrow { width: 40px; height: 0; align-self: center; color: var(--glow); border-width: 3px; }
+.bottom { display: flex; flex-direction: column; gap: 16px; }
+.proof { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; }
+.proof-head { font-family: 'Space Grotesk', Arial, sans-serif; font-size: 26px; font-weight: 700; line-height: 1.2; color: var(--accent); margin-bottom: 4px; }
+.verify { align-self: flex-start; font-size: 24px; line-height: 1.3; color: var(--accent); border: 2px dashed var(--accent); border-radius: 256px; padding: 6px 20px; }
+.rise { animation: rise 500ms ease-out both; animation-delay: calc(var(--i) * 120ms); }
+@keyframes rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+.eyebrow { font-size: 24px; font-weight: 600; line-height: 1.3; color: var(--accent); margin-bottom: 8px; }
+.main1 { display: grid; grid-template-columns: 900px 716px; gap: 48px; align-items: center; }
+.blocks { display: flex; flex-direction: column; gap: 24px; }
+.fleet { background: #FDFCF9; border: 2px solid #E2DED6; border-radius: 16px; padding: 28px; display: flex; flex-direction: column; gap: 18px; }
+.fleet-title { font-family: 'Space Grotesk', Arial, sans-serif; font-size: 26px; font-weight: 700; line-height: 1.2; color: var(--ink); text-align: center; }
+.fleet-cols { display: flex; gap: 20px; }
+.fleet-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.brand { font-size: 24px; font-weight: 600; line-height: 1.3; color: var(--ink); }
+.lang { font-size: 24px; line-height: 1.3; color: var(--ink); background: #EDE9E1; border-radius: 8px; padding: 4px 14px; }
+.expert { display: flex; align-items: center; gap: 8px; }
+.expert-icon { width: 32px; height: 32px; color: var(--accent); }
+.expert-txt { font-size: 24px; line-height: 1.3; color: var(--body); }
+.fleet-note { font-size: 24px; font-weight: 600; line-height: 1.3; color: var(--accent); text-align: center; }
+.evidence { font-size: 24px; line-height: 1.3; color: var(--body); }
+.main2 { display: grid; grid-template-columns: 980px 636px; gap: 48px; align-items: start; }
+.hub { position: relative; width: 980px; height: 336px; }
+.agent { position: absolute; left: 260px; top: 0; width: 460px; height: 92px; box-sizing: border-box; background: var(--dark); border-radius: 14px; padding: 14px 20px; display: flex; align-items: center; gap: 16px; }
+.agent-icon { width: 48px; height: 48px; color: var(--glow); flex: none; }
+.agent-t { font-family: 'Space Grotesk', Arial, sans-serif; font-size: 28px; font-weight: 700; line-height: 1.15; color: var(--light); }
+.agent-s { font-size: 24px; line-height: 1.25; color: var(--light-soft); }
+.co { position: absolute; top: 140px; width: 300px; height: 152px; box-sizing: border-box; background: #FDFCF9; border: 2px solid #E2DED6; border-radius: 14px; padding: 12px 16px; display: flex; flex-direction: column; gap: 6px; }
+.co1 { left: 0; }
+.co2 { left: 340px; }
+.co3 { left: 680px; }
+.co-name { font-family: 'Space Grotesk', Arial, sans-serif; font-size: 26px; font-weight: 700; line-height: 1.2; color: var(--ink); }
+.bots { display: flex; gap: 10px; }
+.co-brands { font-size: 24px; line-height: 1.3; color: var(--body); }
+.hub-cap { position: absolute; left: 0; top: 304px; width: 980px; font-size: 24px; line-height: 1.3; color: var(--body); }
+.bus { color: var(--accent); border-width: 3px; }
+.ben-head { font-family: 'Space Grotesk', Arial, sans-serif; font-size: 28px; font-weight: 700; line-height: 1.2; color: var(--ink); margin-bottom: 4px; }
+.benefits { display: flex; flex-direction: column; gap: 10px; }
+.ben { display: flex; align-items: center; gap: 12px; }
+.ben-icon { width: 30px; height: 30px; color: var(--accent); flex: none; }
+.ben-txt { font-size: 24px; line-height: 1.3; color: var(--ink); }
+.safety { font-size: 24px; line-height: 1.3; color: var(--ink); background: #FBE9DF; border-radius: 12px; padding: 12px 18px; margin-top: 8px; }
+.band2 { background: var(--dark); border-radius: 16px; padding: 18px 24px; display: flex; align-items: center; gap: 20px; }
+.band2-label { width: 150px; flex: none; font-family: 'Space Grotesk', Arial, sans-serif; font-size: 28px; font-weight: 700; line-height: 1.15; color: var(--light); }
+.steps2 { flex: 1; display: flex; align-items: stretch; gap: 12px; }
+.mini { flex: 1; background: var(--step); border: 2px solid var(--step-line); border-radius: 10px; padding: 12px 14px; font-size: 24px; line-height: 1.25; color: var(--light); }
+.mini-hi { flex: 1; background: var(--step); border: 2px solid var(--glow); border-radius: 10px; padding: 12px 14px; font-size: 24px; line-height: 1.25; color: var(--light); }
+.arrow-s { width: 28px; height: 0; align-self: center; color: var(--glow); border-width: 3px; }
+/* v3 additions */
+.facts { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 28px 40px; }
+.fact { display: flex; gap: 20px; align-items: flex-start; border-top: 4px solid var(--accent); padding-top: 16px; }
+.fact-num { font-family: 'Space Grotesk', Arial, sans-serif; font-size: 44px; font-weight: 700; line-height: 1; color: var(--accent); width: 64px; flex: none; }
+.fact-t { font-family: 'Space Grotesk', Arial, sans-serif; font-size: 30px; font-weight: 700; line-height: 1.2; color: var(--ink); }
+.fact-s { font-size: 24px; line-height: 1.3; color: var(--body); margin-top: 6px; }
+.conseq { background: var(--dark); border-radius: 16px; padding: 24px 32px; font-family: 'Space Grotesk', Arial, sans-serif; font-size: 34px; font-weight: 700; line-height: 1.2; color: var(--light); }
+.conseq b { color: var(--glow); }
+.src { font-size: 24px; line-height: 1.3; color: var(--body); }
+.fic { align-self: flex-start; font-size: 24px; font-weight: 600; line-height: 1.3; color: var(--accent); border: 2px dashed var(--accent); border-radius: 256px; padding: 6px 20px; }
+.persona { display: grid; grid-template-columns: 560px minmax(0,1fr); gap: 56px; align-items: stretch; }
+.pcard { background: var(--dark); border-radius: 20px; padding: 40px; display: flex; flex-direction: column; gap: 20px; }
+.avatar { width: 128px; height: 128px; }
+.pname { font-family: 'Space Grotesk', Arial, sans-serif; font-size: 44px; font-weight: 700; line-height: 1.1; color: var(--light); }
+.prole { font-size: 26px; line-height: 1.3; color: var(--light-soft); }
+.pquote { font-family: 'Space Grotesk', Arial, sans-serif; font-size: 32px; font-weight: 500; line-height: 1.3; color: var(--glow); border-left: 4px solid var(--glow); padding-left: 20px; }
+.pfacts { display: flex; flex-direction: column; gap: 28px; }
+.prow { border-top: 4px solid var(--accent); padding-top: 14px; }
+.cases { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 48px; }
+.case { background: #FDFCF9; border: 2px solid #E2DED6; border-radius: 20px; padding: 36px 40px; display: flex; flex-direction: column; gap: 20px; }
+.case-tag { font-size: 24px; font-weight: 600; line-height: 1.3; color: var(--accent); }
+.case-t { font-family: 'Space Grotesk', Arial, sans-serif; font-size: 38px; font-weight: 700; line-height: 1.15; color: var(--ink); }
+.case-ico { width: 72px; height: 72px; }
+.case ul { margin: 0; padding-left: 32px; font-size: 28px; line-height: 1.4; color: var(--body); }
+.alt { font-size: 26px; line-height: 1.3; color: var(--ink); background: #FBE9DF; border-radius: 12px; padding: 14px 22px; }
+.answers { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 32px; }
+.ans { border-top: 4px solid var(--accent); padding-top: 14px; }
+.ans-tag { font-size: 24px; font-weight: 600; line-height: 1.3; color: var(--accent); }
+.ans-t { font-size: 28px; line-height: 1.3; color: var(--ink); margin-top: 4px; }
+.tags { display: flex; gap: 16px; flex-wrap: wrap; }
+.tag { font-size: 24px; font-weight: 600; line-height: 1.3; color: var(--ink); background: #EDE9E1; border-radius: 256px; padding: 8px 22px; display: flex; align-items: center; gap: 8px; }
+.tag-icon { width: 26px; height: 26px; color: var(--accent); }
+
+html,body{margin:0;background:#d9d6cf}
+section{width:1920px;height:1080px;box-sizing:border-box;margin:40px auto;box-shadow:0 4px 24px rgba(0,0,0,.15);position:relative}
+p,h1,h3{margin:0}
+x-icon{display:inline-flex;align-items:center;justify-content:center;font-weight:700}
+x-icon[name=Check]::before{content:"✓";font-size:24px}
+x-connector.arrow-s{display:block;width:28px;border-top:3px solid var(--glow);position:relative}
+x-connector.arrow-s::after{content:"";position:absolute;right:-2px;top:-8px;border:6px solid transparent;border-left:9px solid var(--glow)}
+aside{position:absolute;left:0;right:0;top:1090px;font-size:20px;line-height:1.4;color:#333;white-space:pre-wrap;background:#fff;padding:16px 24px;border-radius:8px}
+section{margin-bottom:420px}
+</style></head><body><section id="problem" data-transition="fade">
+<div>
+<p class="eyebrow">The business problem</p>
+<h1 class="title">For SMEs, every robot change becomes a project</h1>
+</div>
+<div class="facts">
+<div class="fact rise" style="--i:1"><p class="fact-num">1</p><div><p class="fact-t">Integration costs more than the robot</p><p class="fact-s">Up to 4–5× the robot’s price</p></div></div>
+<div class="fact rise" style="--i:2"><p class="fact-num">2</p><div><p class="fact-t">Even small updates need an integrator</p><p class="fact-s">Few SMEs have their own robot programmer</p></div></div>
+<div class="fact rise" style="--i:3"><p class="fact-num">3</p><div><p class="fact-t">Products change often</p><p class="fact-s">High-mix, low-volume batches mean frequent re-programming</p></div></div>
+<div class="fact rise" style="--i:4"><p class="fact-num">4</p><div><p class="fact-t">Every brand speaks its own language</p><p class="fact-s">A mixed fleet needs a different tool and expert per brand</p></div></div>
+</div>
+<div class="bottom rise" style="--i:5">
+<p class="conseq">Result: robots wait, launches slip, and <b>automation stops paying off.</b></p>
+<p class="src">Sources: NIST GCR 24-054 (2024); MIT Work of the Future. Customer interviews: to verify.</p>
+</div>
+<aside>Let’s start with the business problem, without any technology.
+
+For small and mid-sized manufacturers, changing what a robot does is not a quick task, it’s a project. NIST and MIT report that integration can cost up to four to five times the price of the robot itself, and that even small updates need an external integrator, because few SMEs have their own robot programmer.
+
+At the same time, these companies produce in small batches with frequent product changes, and they often own robots from different brands, each with its own language and expert.
+
+The result: robots wait, product launches slip, and automation stops paying off. We still have to confirm this in interviews with SME engineers.</aside>
+</section>
+<section id="jonas">
+<div>
+<p class="eyebrow">Meet our customer</p>
+<h1 class="title">Jonas keeps six robots running, alone</h1>
+</div>
+<div class="persona">
+<div class="pcard rise" style="--i:1">
+<svg aria-label="Jonas" class="avatar" viewBox="0 0 128 128"><circle cx="64" cy="64" r="64" fill="#223047"/><circle cx="64" cy="50" r="22" fill="#FF8A3D"/><path d="M24 108 C30 82 98 82 104 108" fill="#FF8A3D"/></svg>
+<div><p class="pname">Jonas Weber, 38</p><p class="prole">Automation engineer, the only robot expert in the plant</p></div>
+<p class="pquote">“I spend more time rewriting robot programs than improving the line.”</p>
+</div>
+<div class="pfacts">
+<div class="prow rise" style="--i:2"><h3 class="head">Brandt Feinwerk GmbH</h3><p class="txt">140 employees, contract manufacturer of metal and plastic parts</p></div>
+<div class="prow rise" style="--i:3"><h3 class="head">6 robots, 3 brands</h3><p class="txt">ABB, Universal Robots and KUKA, each programmed differently</p></div>
+<div class="prow rise" style="--i:4"><h3 class="head">His goal</h3><p class="txt">Keep the line running and launch new parts fast</p></div>
+</div>
+</div>
+<p class="fic rise" style="--i:5">Fictional example, based on our research</p>
+<aside>Meet Jonas Weber. He is fictional, but built from what our research says about SME manufacturers.
+
+Jonas is the automation engineer at Brandt Feinwerk, a contract manufacturer with 140 employees. The plant runs six robots from three brands: ABB, Universal Robots and KUKA. Jonas is the only person who really knows how to program them.
+
+His goal is simple: keep the line running and get new parts into production fast. But, in his words: “I spend more time rewriting robot programs than improving the line.”
+
+Let’s look at two situations Jonas faces all the time.</aside>
+</section>
+<section id="cases">
+<div>
+<p class="eyebrow">Two cases, today</p>
+<h1 class="title">Both cases end the same way: high effort, waiting robots</h1>
+</div>
+<div class="cases">
+<div class="case rise" style="--i:1">
+<svg aria-label="Robot arm" class="case-ico" viewBox="0 0 72 72"><rect x="14" y="58" width="44" height="9" rx="2" fill="#4A5568"/><g fill="none" stroke="#4A5568" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M36 54 L24 30 L50 20"/><path d="M50 14 V28 M50 14 H60 V20 M50 28 H60 V22"/></g><circle cx="36" cy="54" r="5" fill="#C2410C"/><circle cx="24" cy="30" r="5" fill="#C2410C"/></svg>
+<div><p class="case-tag">Case 1</p><p class="case-t">A new robot joins the line</p></div>
+<ul>
+<li>New brand, new language</li>
+<li>Integrator needed</li>
+<li>Weeks before it produces</li>
+</ul>
+</div>
+<div class="case rise" style="--i:2">
+<svg aria-label="New product" class="case-ico" viewBox="0 0 72 72"><g fill="none" stroke="#4A5568" stroke-width="5" stroke-linejoin="round"><path d="M36 10 L62 22 V50 L36 62 L10 50 V22 Z"/><path d="M10 22 L36 34 L62 22 M36 34 V62"/></g><circle cx="58" cy="14" r="9" fill="#C2410C"/><path d="M58 9 V19 M53 14 H63" stroke="#fff" stroke-width="3"/></svg>
+<div><p class="case-tag">Case 2</p><p class="case-t">A new product must ship faster</p></div>
+<ul>
+<li>Many program changes, on several robots</li>
+<li>Each change coded and tested by hand</li>
+<li>Robots idle meanwhile</li>
+</ul>
+</div>
+</div>
+<p class="alt rise" style="--i:3">Today’s options: wait for Jonas, or pay an integrator.</p>
+<aside>Case one: Brandt Feinwerk adds a new robot, and it’s a brand Jonas has never programmed. That means a new language, usually an integrator, and weeks before the robot actually produces.
+
+Case two: a customer wants a new part, and fast. That means many program changes across several robots. Each change is coded and tested by hand, and the robots stand idle in the meantime.
+
+Today Jonas has two options: do it all himself and become the bottleneck, or pay an integrator. Both are slow and expensive.</aside>
+</section>
+<section id="solution">
+<div>
+<p class="eyebrow">Our solution</p>
+<h1 class="title">One local agent: Jonas says what, the robots do it safely</h1>
+</div>
+<div class="band2 rise" style="--i:1">
+<p class="band2-label">How it works</p>
+<div class="steps2">
+<p class="mini">1. Plain instruction</p>
+<x-connector class="arrow-s"></x-connector>
+<p class="mini">2. Picks tested skills</p>
+<x-connector class="arrow-s"></x-connector>
+<p class="mini">3. Safety checks</p>
+<x-connector class="arrow-s"></x-connector>
+<p class="mini-hi">4. Jonas confirms the plan</p>
+<x-connector class="arrow-s"></x-connector>
+<p class="mini">5. Simulation, then robot</p>
+</div>
+</div>
+<div class="answers">
+<div class="ans rise" style="--i:2"><p class="ans-tag">Case 1 · new robot</p><p class="ans-t">A new brand is one more adapter. Jonas uses the same instructions.</p></div>
+<div class="ans rise" style="--i:3"><p class="ans-tag">Case 2 · new product</p><p class="ans-t">Changes in plain language, checked in simulation first.</p></div>
+</div>
+<div class="tags rise" style="--i:4">
+<p class="tag"><x-icon name="Check" class="tag-icon"></x-icon>No coding</p>
+<p class="tag"><x-icon name="Check" class="tag-icon"></x-icon>Works across brands</p>
+<p class="tag"><x-icon name="Check" class="tag-icon"></x-icon>Data stays on site</p>
+<p class="tag"><x-icon name="Check" class="tag-icon"></x-icon>Faster changes</p>
+<p class="safety">Sits on top of the certified safety system, never replaces it.</p>
+</div>
+<div class="proof rise" style="--i:5">
+<div><p class="proof-head">Prototype works today</p><p class="txt">In RoboDK on ABB and UR: pick &amp; place, box stacking, drawing, via 7 tested tools.</p></div>
+<div><p class="proof-head">Capstone goal, 4 weeks</p><p class="txt">Measure instruction success rate, local model vs. Claude baseline; interview 3–5 SMEs.</p></div>
+</div>
+<aside>Our solution: one local agent. Jonas says what should happen, and the robots do it, safely.
+
+Jonas types a plain instruction. The agent picks from tested robot skills, runs safety checks for reach and collisions, and shows Jonas the plan. Only after he confirms does it run, first in simulation, then on the robot.
+
+For case one, a new brand is just one more adapter: Jonas keeps using the same instructions. For case two, he describes changes in plain language and sees them checked in simulation before anything moves.
+
+No coding, works across brands, data stays on site, and changes are faster. It sits on top of the robot’s certified safety system and never replaces it.
+
+Our prototype already runs in RoboDK on ABB and UR robots. In the capstone we measure how often instructions succeed with a local model compared to a Claude baseline, and we interview three to five SMEs.</aside>
+</section>
+</body></html>

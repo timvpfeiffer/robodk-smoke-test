@@ -1,0 +1,72 @@
+<section id="solution">
+<div>
+<p class="eyebrow">Our solution</p>
+<h1 class="title">A local AI agent: Jonas says what, the robots do it safely</h1>
+</div>
+<div class="main4">
+<div class="rise" style="--i:1">
+<div class="wf">
+<!-- 1100x476. zones top 52 h 412: agent 196/300, skills 516/300, robots 836/248.
+     top-row boxes top 96 h 124; bottom-row top 316 h 140. -->
+<p class="wf-label">On site at Brandt Feinwerk · runs offline</p>
+<div class="zone" style="left:196px;width:300px"><p class="zone-l">Agent</p></div>
+<div class="zone zone-hi" style="left:516px;width:300px"><p class="zone-l">Tool server (our code)</p></div>
+<div class="zone" style="left:836px;width:248px"><p class="zone-l">Robots</p></div>
+<div class="wn wn-op" style="left:20px;top:150px;width:152px;height:130px"><svg aria-label="Operator" class="op-icon" viewBox="0 0 52 52"><circle cx="26" cy="16" r="10" fill="none" stroke="#F3F1EC" stroke-width="3"/><path d="M8 46 C10 32 42 32 44 46" fill="none" stroke="#F3F1EC" stroke-width="3" stroke-linecap="round"/></svg><p class="wn-t">Jonas</p></div>
+<div class="wn" style="left:210px;top:96px;width:272px;height:124px"><p class="wn-t">Agent app</p><p class="wn-s">chat + tool routing</p></div>
+<div class="wn" style="left:210px;top:316px;width:272px;height:140px"><p class="wn-t">Local LLM</p><p class="wn-s">picks a tool + its settings</p></div>
+<div class="wn" style="left:530px;top:96px;width:272px;height:124px"><p class="wn-t">Tested tools</p><p class="wn-s">pick, place, stack, home</p></div>
+<div class="wn wn-hi" style="left:530px;top:316px;width:272px;height:140px"><p class="wn-t">Safety guards</p><p class="wn-s">reach, limits, speed + Jonas confirms</p></div>
+<div class="wn wn-dash" style="left:850px;top:96px;width:220px;height:124px"><p class="wn-t">Real robots</p><p class="wn-s">ABB · UR · KUKA</p></div>
+<div class="wn" style="left:850px;top:316px;width:220px;height:140px"><p class="wn-t">Simulation</p><p class="wn-s">RoboDK, test first</p></div>
+
+<div class="wf-over">
+<x-connector class="ac" x1="172" y1="172" x2="210" y2="172"></x-connector>
+<x-connector class="ac" x1="210" y1="204" x2="172" y2="204"></x-connector>
+<x-connector class="ac" x1="300" y1="220" x2="300" y2="316"></x-connector>
+<x-connector class="ac" x1="392" y1="316" x2="392" y2="220"></x-connector>
+<p class="wl" style="left:212px;top:252px">ask</p>
+<p class="wl" style="left:402px;top:252px">pick</p>
+<x-connector class="ac" x1="482" y1="140" x2="530" y2="140"></x-connector>
+<x-connector class="ac" x1="530" y1="190" x2="482" y2="190"></x-connector>
+<x-connector class="ac-hi" x1="666" y1="220" x2="666" y2="316"></x-connector>
+<p class="wl wl-hi" style="left:678px;top:240px;width:136px">every move<br>checked</p>
+<x-connector class="ac" x1="802" y1="364" x2="850" y2="364"></x-connector>
+<x-connector class="ac" x1="850" y1="414" x2="802" y2="414"></x-connector>
+<x-connector class="ac-dash" x1="960" y1="316" x2="960" y2="220"></x-connector>
+<p class="wl" style="left:972px;top:240px;width:100px">export later</p>
+</div>
+</div>
+<p class="wf-cap"><b>The AI only picks a tested tool.</b> Everything that moves the robot runs in our checked code.</p>
+</div>
+<div class="side4">
+<div class="ans rise" style="--i:2"><p class="ans-tag">Case 1 · new robot</p><p class="ans-t">A new brand is one more adapter. Same instructions.</p></div>
+<div class="ans rise" style="--i:3"><p class="ans-tag">Case 2 · new product</p><p class="ans-t">Plain-language changes, simulated first.</p></div>
+<div class="rise" style="--i:4">
+<p class="ben-head">Benefits</p>
+<div class="benefits2">
+<div class="ben"><x-icon name="Check" class="ben-icon"></x-icon><p class="ben-txt"><b>Experts faster</b></p></div>
+<div class="ben"><x-icon name="Check" class="ben-icon"></x-icon><p class="ben-txt"><b>Any brand</b></p></div>
+<div class="ben"><x-icon name="Check" class="ben-icon"></x-icon><p class="ben-txt"><b>Data on site</b></p></div>
+<div class="ben"><x-icon name="Check" class="ben-icon"></x-icon><p class="ben-txt"><b>All logged</b></p></div>
+<div class="ben"><x-icon name="Check" class="ben-icon"></x-icon><p class="ben-txt"><b>Jonas confirms</b></p></div>
+<div class="ben"><x-icon name="Check" class="ben-icon"></x-icon><p class="ben-txt"><b>Less idle time</b></p></div>
+</div>
+</div>
+<p class="safety rise" style="--i:5">On top of the certified safety system, never replacing it.</p>
+</div>
+</div>
+<div class="proof rise" style="--i:6">
+<div><p class="proof-head">Prototype works today</p><p class="txt">ABB and UR in RoboDK: AI-written script ran first try, pick &amp; place, 10-box tower, tool server with 7 tools.</p></div>
+<div><p class="proof-head">Capstone, 4–6 weeks</p><p class="txt">Local vs. cloud AI, tools vs. free code: 40–60 instructions × 5 runs, expert speed-up timed, 3–5 German SME interviews.</p></div>
+</div>
+<aside>Our solution: a robotic AI agent that runs locally, on site at Brandt Feinwerk, fully offline. Jonas says what should happen, and the robots do it, safely.
+
+Here is the workflow. Jonas types an instruction into the agent app. The app asks the local AI model, a language model running on a plant PC. It can’t write any code it wants: it only picks one of our tested tools and its settings, for example pick, place or stack. Every move is checked first by our safety guards: reach, workspace limits and speed, and Jonas confirms the plan. It runs in the RoboDK simulation first and is exported to the real robots later, whether ABB, UR or KUKA.
+
+For case one, a new brand is just one more adapter, with the same instructions. For case two, Jonas describes changes in plain language and sees them checked in simulation before anything moves.
+
+The benefits: Jonas, the expert, gets much faster on routine changes; it works with any brand; data stays on site; everything is logged; Jonas confirms every plan; and robots spend less time idle. It sits on top of the robot’s certified safety system and never replaces it.
+
+The prototype already runs on ABB and UR in RoboDK. In the capstone we compare local and cloud AI, and tested tools against free code, time how much faster an expert gets, and interview three to five German SMEs.</aside>
+</section>

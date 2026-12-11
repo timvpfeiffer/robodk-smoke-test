@@ -1,0 +1,471 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html>
+<!--
+  Interactive HTML deck engine (external-case-deck skill).
+  Copy this file, keep <style> engine rules and the <script>, replace the example slides.
+  Building blocks are documented in references/interactive-html.md.
+  Keys: → / Space / click next · ← back · N notes · T timer · F fullscreen
+  Check modes: ?all#n (slide n fully built, no animation) · ?step=k#n (slide n at click k)
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robot Agent Pitch v2</title>
+<meta name="claude:search" content="A seven-slide interactive pitch deck for a local AI agent that programs industrial robots of any brand. Click or use the arrow keys to reveal each point; press N for speaker notes and T for a timer. Dark presentation with lime accents, a packaging line, a mixed robot fleet, a customer persona, discovery findings , a step-by-step architecture diagram and a worked example.">
+<style>
+  /* ---------- design tokens (Northwind dark editorial) ---------- */
+  :root {
+    --bg: #0D0E11; --text: #F3F3EF; --surface: #17191E; --muted: #9A9EA8; --lime: #C8F560;
+    --coral: #FF5C5C; --surface2: #1F2229; --border: #2C3038; --dim: #6B707B; --onlime: #11140A;
+    --alertfill: #3A1E21; --arrow: #A9C94F;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; font-family: Arial, Helvetica, sans-serif; color: var(--text); }
+  #viewport { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+  /* 1333 x 750 px stage = 13.33 x 7.5 in at 100 px/in; 1 pt ≈ 1.389 px */
+  #stage { position: relative; width: 1333px; height: 750px; background: var(--bg); transform-origin: center; overflow: hidden; }
+  .slide { position: absolute; inset: 0; opacity: 0; pointer-events: none; transition: opacity .45s ease; }
+  .slide.active { opacity: 1; pointer-events: auto; }
+  .abs { position: absolute; }
+  /* ---------- slide frame ---------- */
+  .section { left: 80px; top: 50px; font-size: 16.7px; font-weight: 700; letter-spacing: 2.8px; color: var(--lime); }
+  .section .dot { color: var(--dim); margin: 0 14px; font-weight: 400; }
+  .title { left: 80px; top: 88px; width: 1173px; font-size: 38.9px; font-weight: 700; line-height: 1.15; }
+  .keyline { left: 80px; top: 192px; width: 1173px; font-size: 25px; font-weight: 700; }
+  .caption { left: 80px; width: 1173px; font-size: 19.4px; color: var(--muted); }
+  .pageno { right: 80px; top: 685px; font-size: 16.7px; font-weight: 700; color: var(--muted); }
+  .label { font-size: 15.3px; font-weight: 700; letter-spacing: 2.8px; text-transform: uppercase; }
+  .card { position: absolute; background: var(--surface); border: 1.4px solid var(--border); border-radius: 12px; }
+  .card.lime { border-color: var(--lime); }
+  .card.alert { background: var(--alertfill); border-color: var(--coral); }
+  .center { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  .ico { display: inline-block; width: 1em; height: 1em; vertical-align: -0.15em; }
+  .ico svg { width: 100%; height: 100%; display: block; }
+  .badge { position: absolute; background: var(--lime); color: var(--onlime); font-weight: 700; font-size: 15.3px; letter-spacing: 1.4px; border-radius: 5px; padding: 6px 12px; }
+  .big { font-weight: 700; font-variant-numeric: tabular-nums; }
+
+  /* ---------- engine: steps, spotlight, highlights ---------- */
+  [data-step] { opacity: 0; transform: translateY(10px); transition: opacity .45s ease, transform .45s ease; }
+  [data-step].shown { opacity: 1; transform: none; }
+  [data-step].shown.dim { opacity: .32; }
+  [data-step].flip { transform: perspective(900px) rotateY(80deg); transform-origin: left center; }
+  [data-step].flip.shown { transform: perspective(900px) rotateY(0); transition: opacity .35s ease, transform .6s cubic-bezier(.2,.8,.2,1); }
+  [data-step].pop { transform: scale(.2); }
+  [data-step].pop.shown { transform: scale(1); transition: transform .45s cubic-bezier(.3,1.6,.5,1), opacity .3s; }
+  [data-step].slideR { transform: translateX(60px); }
+  [data-step].slideR.shown { transform: none; }
+  .hl { position: absolute; border: 2.5px solid var(--coral); border-radius: 8px; opacity: 0; transition: opacity .35s; pointer-events: none; z-index: 6; }
+  .hl.on { opacity: 1; animation: pulse 1.5s ease 2; }
+  @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(255,92,92,.6); } 100% { box-shadow: 0 0 0 16px rgba(255,92,92,0); } }
+  .typed::after { content: "▍"; color: var(--lime); animation: blink 1s steps(1) infinite; }
+  .typed.done::after { content: ""; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .tick { opacity: 0; transform: scale(.4); transition: all .35s cubic-bezier(.3,1.6,.5,1); }
+  .tick.shown { opacity: 1; transform: none; }
+  .glow.shown { animation: glow 1.4s ease 1; }
+  @keyframes glow { 0% { box-shadow: 0 0 0 0 rgba(200,245,96,.8); } 100% { box-shadow: 0 0 0 22px rgba(200,245,96,0); } }
+  .marker { position: absolute; width: 38px; height: 38px; margin: -19px 0 0 -19px; border-radius: 50%; background: var(--coral); border: 2px solid var(--bg); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 19px; z-index: 3; cursor: help; }
+  .marker .tip { position: absolute; bottom: 48px; left: 50%; transform: translateX(-50%); width: 240px; background: var(--surface2); border: 1px solid var(--coral); border-radius: 8px; padding: 10px 12px; font-size: 15px; color: var(--text); opacity: 0; pointer-events: none; transition: opacity .2s; text-align: left; }
+  .marker:hover .tip { opacity: 1; }
+  .travel { position: absolute; left: 0; top: 0; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 14px 4px rgba(200,245,96,.7); opacity: 0; z-index: 4; }
+  .travel.go { animation: travel 1.8s ease-in-out both; }
+  @keyframes travel { 0% { offset-distance: 0%; opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { offset-distance: 100%; opacity: 0; } }
+  .question { cursor: copy; }
+  .copied { position: absolute; right: 18px; bottom: 14px; font-size: 13px; color: var(--muted); opacity: 0; transition: opacity .2s; }
+  .copied.on { opacity: 1; }
+  @keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+  /* ---------- intro: large in the centre, docks on click ---------- */
+  #intro { position: absolute; display: flex; align-items: center; gap: 22px; transform-origin: left top; z-index: 7; left: 950px; top: 52px; transition: transform 1s cubic-bezier(.6,0,.2,1); }
+  #intro svg { width: 50px; height: 50px; }
+  #intro .word { font-size: 30.6px; white-space: nowrap; }
+  #intro.intro { transform: translate(-560px, 240px) scale(2.6); }
+  #intro.intro svg { animation: ignite 1.1s ease both; }
+  #intro.intro .word { animation: fade 1s ease .6s both; }
+  @keyframes ignite { 0% { transform: scale(0) rotate(-45deg); } 60% { transform: scale(1.15); filter: drop-shadow(0 0 18px var(--lime)); } 100% { transform: scale(1); } }
+
+  /* ---------- presenter UI ---------- */
+  #progress { position: absolute; left: 0; bottom: 0; height: 4px; background: var(--lime); width: 0; transition: width .4s ease; z-index: 8; }
+  #notes { position: fixed; left: 0; right: 0; bottom: 0; background: rgba(23,25,30,.97); border-top: 1px solid var(--border); padding: 16px 28px 20px; font-size: 18px; line-height: 1.5; transform: translateY(100%); transition: transform .3s; z-index: 20; max-height: 40vh; overflow: auto; }
+  #notes.on { transform: none; }
+  #notes .head { color: var(--lime); font-size: 13px; font-weight: 700; letter-spacing: 2px; margin-bottom: 6px; display: flex; justify-content: space-between; }
+  #timer { position: fixed; top: 14px; right: 18px; font: 700 18px Arial; color: var(--lime); background: rgba(23,25,30,.9); border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; display: none; z-index: 21; }
+  #timer.on { display: block; }
+  #timer.late { color: var(--coral); }
+  #help { position: fixed; left: 16px; bottom: 12px; font-size: 12px; color: #555; z-index: 19; }
+  .qa *, .qa *::after { transition: none !important; animation: none !important; }
+  @media print { #help, #notes, #timer { display: none; } }
+
+  .fact { position:absolute; top:175px; width:375px; height:170px; padding:22px 25px; }
+  .fact .ico { width:34px; height:34px; }
+  .fact .h { font-size:25px; font-weight:700; margin-top:12px; } .fact .d { font-size:18px; color:var(--muted); margin-top:6px; }
+  .station { position:absolute; top:400px; width:213px; height:200px; padding:16px; display:flex; flex-direction:column; align-items:center; text-align:center; }
+  .station .pic { height:62px; display:flex; align-items:center; font-size:46px; }
+  .station .h { font-size:21px; font-weight:700; margin-top:10px; } .station .d { font-size:17px; color:var(--muted); margin-top:8px; }
+  .chip.brand { margin:10px 0 0 0; }
+  .box .num, .stepcap i { position:absolute; font-style:normal; width:26px; height:26px; border-radius:50%; background:var(--lime); color:var(--onlime); font-weight:700; font-size:15px; display:flex; align-items:center; justify-content:center; }
+  .box .num { right:-10px; top:-10px; }
+  .stepcap { position:absolute; left:80px; top:560px; width:1173px; padding-left:40px; font-size:25px; font-weight:700; opacity:0; transition:opacity .35s; }
+  .stepcap i { left:0; top:2px; }
+  .stepcap.on { opacity:1; }
+  .wf { position:absolute; width:371px; height:185px; padding:18px 22px; }
+  .wf .n { position:absolute; left:22px; top:18px; width:30px; height:30px; border-radius:50%; background:var(--lime); color:var(--onlime); font-weight:700; font-size:17px; display:flex; align-items:center; justify-content:center; }
+  .wf .h { margin-left:44px; font-size:23.6px; font-weight:700; line-height:30px; }
+  .wf .body { margin-top:16px; font-size:19.4px; }
+  .wf .d { color:var(--muted); }
+  .bub { background:var(--lime); color:var(--onlime); font-weight:700; border-radius:12px 12px 2px 12px; padding:10px 14px; }
+  .mono { font-family:Menlo,Consolas,monospace; font-size:17px; background:var(--surface2); border-radius:8px; padding:10px 12px; color:var(--text); }
+  .ok { color:var(--lime); font-weight:700; } .bad { color:var(--coral); font-weight:700; }
+
+  .chip { display:inline-flex; align-items:center; justify-content:center; height:36px; padding:0 14px; border-radius:8px; background:var(--surface2); font-size:19.4px; margin-right:10px; }
+  .chip.warn { background:transparent; border:1.4px dashed var(--coral); color:var(--coral); }
+  .pain { position:absolute; left:80px; width:610px; border-top:1.4px solid var(--border); padding-top:12px; }
+  .pain .n { position:absolute; left:0; top:12px; font-size:33px; font-weight:700; color:var(--coral); }
+  .pain .h { margin-left:55px; font-size:25px; font-weight:700; }
+  .pain .d { margin-left:55px; font-size:19.4px; color:var(--muted); margin-top:4px; }
+  .bar { position:absolute; left:80px; width:1173px; height:62px; border-radius:12px; display:flex; align-items:center; padding-left:25px; font-size:27.8px; font-weight:700; }
+  .bar.alert { background:var(--alertfill); border:1.4px solid var(--coral); }
+  .bar.good { background:var(--surface); border:1.4px solid var(--lime); }
+  .src { position:absolute; left:80px; top:675px; font-size:15.3px; color:var(--dim); }
+  .box { position:absolute; background:var(--surface); border:1.4px solid var(--border); border-radius:12px; padding:13px 18px; }
+  .box .ico { width:30px; height:30px; display:inline-block; margin:0; }
+  .box b { display:block; font-size:23.6px; } .box span { display:block; font-size:19.4px; color:var(--muted); margin-top:4px; }
+  .grp { position:absolute; font-size:15.3px; font-weight:700; letter-spacing:2px; color:var(--dim); }
+  .fl { position:absolute; font-size:18px; color:var(--muted); }
+  .find { position:absolute; top:180px; width:371px; height:385px; padding:22px 25px; }
+  .find .no { font-size:39px; font-weight:700; color:var(--lime); }
+  .find .h { font-size:27.8px; font-weight:700; margin-top:14px; line-height:1.2; }
+  .find .d { font-size:19.4px; color:var(--muted); margin-top:14px; }
+  .find .so { position:absolute; left:25px; right:25px; bottom:25px; font-size:20.8px; color:var(--lime); }
+  .stat { display:flex; align-items:flex-start; margin-top:12px; } .stat .big { font-size:25px; width:88px; flex:0 0 88px; } .stat .l { font-size:18px; color:var(--muted); }
+  .col { position:absolute; top:385px; width:360px; border-top:2px solid var(--border); padding-top:18px; }
+  .col .h { font-size:27.8px; font-weight:700; margin-top:10px; } .col .d { font-size:19.4px; color:var(--muted); margin-top:8px; }
+  .init { display:inline-flex; width:48px; height:48px; border-radius:50%; background:var(--lime); color:var(--onlime); font-weight:700; font-size:22px; align-items:center; justify-content:center; margin-right:14px; }
+  .ben { position:absolute; font-size:22px; font-weight:700; }
+
+  :root { color-scheme: dark; }
+</style>
+</head>
+<body>
+<div id="viewport"><div id="stage">
+<div id="progress"></div>
+
+<!-- 1 Intro -->
+<section class="slide" data-notes="We are Dhanja, Irem and Tim. We present a local AI agent for small and mid-sized packaging companies that helps their one robot expert program robots of every brand. The expert says in plain words what the robot should do. The agent picks tested tools, RoboDK simulates and checks every move, and the expert confirms before anything runs. Everything stays on site. We start with our customers and their problem, then what our discovery showed, and finally how our solution works, step by step." data-restore>
+  <div id="intro" class="intro"><svg viewBox="0 0 200 200"><path d="M34 26 H166 a18 18 0 0 1 18 18 V122 a18 18 0 0 1 -18 18 H92 L58 170 V140 H34 a18 18 0 0 1 -18 -18 V44 a18 18 0 0 1 18 -18z" fill="none" stroke="#C8F560" stroke-width="10" stroke-linejoin="round"/><rect x="62" y="108" width="46" height="12" rx="3" fill="#C8F560"/><line x1="85" y1="108" x2="104" y2="66" stroke="#C8F560" stroke-width="10" stroke-linecap="round"/><line x1="104" y1="66" x2="142" y2="76" stroke="#C8F560" stroke-width="8" stroke-linecap="round"/><circle cx="104" cy="66" r="8" fill="#0D0E11" stroke="#C8F560" stroke-width="5"/><line x1="142" y1="76" x2="142" y2="96" stroke="#C8F560" stroke-width="5" stroke-linecap="round"/><line x1="134" y1="96" x2="150" y2="96" stroke="#C8F560" stroke-width="5" stroke-linecap="round"/></svg><div class="word"><b>robot</b> <span style="color:var(--lime)">agent</span></div></div>
+  <div data-step="1" style="display:none"></div>
+  <div class="abs label keep" data-step="2" style="left:80px;top:60px"><span style="color:var(--lime)">Capstone pitch</span><span style="color:var(--dim);margin:0 14px">·</span><span style="color:var(--muted)">AI Product Management</span></div>
+  <div class="abs keep" data-step="2" style="left:80px;top:105px;width:1150px;font-size:55px;font-weight:700;line-height:1.12"><div>A local AI agent helps one expert</div><div style="color:var(--lime)">program every robot</div></div>
+  <div class="abs keep" data-step="3" style="left:80px;top:250px;width:1000px;font-size:27.8px;color:var(--muted)"><span data-type="Plain words in, a tested robot program out. On site, any brand."></span></div>
+  <div class="col" data-step="4" style="left:80px"><div class="label" style="color:var(--lime)">Our solution</div><div class="h">A local robot agent</div><div class="d">Picks tested tools, checks every move in 3D; the expert confirms</div></div>
+  <div class="col" data-step="5" style="left:475px"><div class="label" style="color:var(--lime)">Our customer</div><div class="h">Packaging SMEs</div><div class="d">Up to 250 staff, a few robots from different makers</div></div>
+  <div class="col" data-step="6" style="left:870px"><div class="label" style="color:var(--lime)">Our team</div><div class="h">Dhanja · Irem · Tim</div><div class="d">Capstone, AI Product Management</div>
+    <div style="margin-top:18px"><span class="init">D</span><span class="init">I</span><span class="init">T</span></div></div>
+  <div class="abs" data-step="7" style="left:80px;top:620px"><div class="label" style="color:var(--dim)">What we present</div>
+    <div style="font-size:22px;margin-top:10px"><b style="color:var(--lime)">01</b> Our customer &nbsp;&nbsp;&nbsp; <b style="color:var(--lime)">02</b> The problem &nbsp;&nbsp;&nbsp; <b style="color:var(--lime)">03</b> Discovery &nbsp;&nbsp;&nbsp; <b style="color:var(--lime)">04</b> Our solution</div></div>
+  <div class="abs pageno">1 / 7</div>
+</section>
+
+
+<!-- IND Industry -->
+<section class="slide" data-notes="Our customers are small and mid-sized packaging companies, the German Mittelstand with up to 250 employees. They pack products for brands and retailers, in many package formats and often in small batches. A typical line looks like this: products arrive, a small robot picks them into trays, a second robot packs the cases, and a third stacks the cases on pallets. Each robot was bought separately, so they often come from different makers. And usually only one or two people can program them. The line shown is an illustration." data-restore>
+  <div class="abs section">01<span class="dot">·</span>OUR CUSTOMER</div>
+  <div class="abs title">Our customers: packaging firms running mixed robot fleets</div>
+  <div class="card fact" data-step="1" style="left:80px"><span class="ico" style="color:var(--lime)"><svg stroke="currentColor" fill="none" stroke-width="1.8" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M2 20a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8l-7 5V8l-7 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"></path><path d="M17 18h1"></path><path d="M12 18h1"></path><path d="M7 18h1"></path></svg></span><div class="h">Mittelstand</div><div class="d">Up to 250 employees, packing for brands and retailers</div></div>
+  <div class="card fact" data-step="2" style="left:478px"><span class="ico" style="color:var(--lime)"><svg stroke="currentColor" fill="none" stroke-width="1.8" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"></path><path d="M12 22V12"></path><path d="m3.3 7 7.703 4.734a2 2 0 0 0 1.994 0L20.7 7"></path><path d="m7.5 4.27 9 5.15"></path></svg></span><div class="h">Many package formats</div><div class="d">New box sizes and small batches all the time</div></div>
+  <div class="card fact" data-step="3" style="left:876px"><span class="ico" style="color:var(--lime)"><svg stroke="currentColor" fill="none" stroke-width="1.8" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="24" width="24" xmlns="http://www.w3.org/2000/svg"><circle cx="18" cy="15" r="3"></circle><circle cx="9" cy="7" r="4"></circle><path d="M10 15H6a4 4 0 0 0-4 4v2"></path><path d="m21.7 16.4-.9-.3"></path><path d="m15.2 13.9-.9-.3"></path><path d="m16.6 18.7.3-.9"></path><path d="m19.1 12.2.3-.9"></path><path d="m19.6 18.7-.4-1"></path><path d="m16.8 12.3-.4-1"></path><path d="m14.3 16.6 1-.4"></path><path d="m20.7 13.8 1-.4"></path></svg></span><div class="h">One or two robot experts</div><div class="d">The few people who can program the robots</div></div>
+  <div class="abs label keep" data-step="4" style="left:80px;top:372px;color:var(--dim)">A typical packaging line (illustration)</div>
+  <div class="abs keep" data-step="4" style="left:80px;top:470px;width:1173px;height:4px;background:var(--border);border-radius:2px"></div>
+  
+  <div class="card station keep" data-step="4" style="left:80px">
+    <div class="pic"><span class="ico" style="color:var(--muted)"><svg stroke="currentColor" fill="none" stroke-width="1.8" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M2.97 12.92A2 2 0 0 0 2 14.63v3.24a2 2 0 0 0 .97 1.71l3 1.8a2 2 0 0 0 2.06 0L12 19v-5.5l-5-3-4.03 2.42Z"></path><path d="m7 16.5-4.74-2.85"></path><path d="m7 16.5 5-3"></path><path d="M7 16.5v5.17"></path><path d="M12 13.5V19l3.97 2.38a2 2 0 0 0 2.06 0l3-1.8a2 2 0 0 0 .97-1.71v-3.24a2 2 0 0 0-.97-1.71L17 10.5l-5 3Z"></path><path d="m17 16.5-5-3"></path><path d="m17 16.5 4.74-2.85"></path><path d="M17 16.5v5.17"></path><path d="M7.97 4.42A2 2 0 0 0 7 6.13v4.37l5 3 5-3V6.13a2 2 0 0 0-.97-1.71l-3-1.8a2 2 0 0 0-2.06 0l-3 1.8Z"></path><path d="M12 8 7.26 5.15"></path><path d="m12 8 4.74-2.85"></path><path d="M12 13.5V8"></path></svg></span></div>
+    <div class="h">Products arrive</div><div class="d">conveyor</div>
+  </div>
+  <div class="card station keep" data-step="5" style="left:320px">
+    <div class="pic"><svg viewBox="0 0 200 200" width="60" height="60"><g fill="none" stroke="#F3F3EF" stroke-linecap="round"><rect x="55" y="164" width="90" height="20" rx="4" stroke-width="6"/><rect x="82" y="136" width="36" height="28" rx="4" stroke-width="6"/><line x1="100" y1="136" x2="66" y2="76" stroke-width="14"/><line x1="66" y1="76" x2="140" y2="52" stroke-width="10"/><line x1="140" y1="52" x2="140" y2="80" stroke-width="6"/><line x1="128" y1="80" x2="152" y2="80" stroke-width="6"/><line x1="128" y1="80" x2="128" y2="96" stroke-width="6"/><line x1="152" y1="80" x2="152" y2="96" stroke-width="6"/></g><circle cx="100" cy="134" r="9" fill="#0D0E11" stroke="#F3F3EF" stroke-width="5"/><circle cx="66" cy="76" r="9" fill="#0D0E11" stroke="#F3F3EF" stroke-width="5"/></svg></div>
+    <div class="h">Pick into trays</div><div class="chip brand">UR</div>
+  </div>
+  <div class="card station keep" data-step="5" style="left:560px">
+    <div class="pic"><svg viewBox="0 0 200 200" width="60" height="60"><g fill="none" stroke="#F3F3EF" stroke-linecap="round"><rect x="55" y="164" width="90" height="20" rx="4" stroke-width="6"/><rect x="82" y="136" width="36" height="28" rx="4" stroke-width="6"/><line x1="100" y1="136" x2="66" y2="76" stroke-width="14"/><line x1="66" y1="76" x2="140" y2="52" stroke-width="10"/><line x1="140" y1="52" x2="140" y2="80" stroke-width="6"/><line x1="128" y1="80" x2="152" y2="80" stroke-width="6"/><line x1="128" y1="80" x2="128" y2="96" stroke-width="6"/><line x1="152" y1="80" x2="152" y2="96" stroke-width="6"/></g><circle cx="100" cy="134" r="9" fill="#0D0E11" stroke="#F3F3EF" stroke-width="5"/><circle cx="66" cy="76" r="9" fill="#0D0E11" stroke="#F3F3EF" stroke-width="5"/></svg></div>
+    <div class="h">Pack cases</div><div class="chip brand">ABB</div>
+  </div>
+  <div class="card station keep" data-step="5" style="left:800px">
+    <div class="pic"><svg viewBox="0 0 200 200" width="60" height="60"><g fill="none" stroke="#F3F3EF" stroke-linecap="round"><rect x="55" y="164" width="90" height="20" rx="4" stroke-width="6"/><rect x="82" y="136" width="36" height="28" rx="4" stroke-width="6"/><line x1="100" y1="136" x2="66" y2="76" stroke-width="14"/><line x1="66" y1="76" x2="140" y2="52" stroke-width="10"/><line x1="140" y1="52" x2="140" y2="80" stroke-width="6"/><line x1="128" y1="80" x2="152" y2="80" stroke-width="6"/><line x1="128" y1="80" x2="128" y2="96" stroke-width="6"/><line x1="152" y1="80" x2="152" y2="96" stroke-width="6"/></g><circle cx="100" cy="134" r="9" fill="#0D0E11" stroke="#F3F3EF" stroke-width="5"/><circle cx="66" cy="76" r="9" fill="#0D0E11" stroke="#F3F3EF" stroke-width="5"/></svg></div>
+    <div class="h">Stack on pallets</div><div class="chip brand">KUKA</div>
+  </div>
+  <div class="card station keep" data-step="4" style="left:1040px">
+    <div class="pic"><span class="ico" style="color:var(--muted)"><svg stroke="currentColor" fill="none" stroke-width="1.8" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"></path><path d="M15 18H9"></path><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"></path><circle cx="17" cy="18" r="2"></circle><circle cx="7" cy="18" r="2"></circle></svg></span></div>
+    <div class="h">Ship</div><div class="d">truck</div>
+  </div>
+  <div class="hl" data-only="5" style="left:312px;top:400px;width:726px;height:200px"></div>
+  <div class="abs caption" data-step="6" style="top:625px"><b style="color:var(--coral)">3 robots, 3 makers, 3 languages</b> &nbsp;and usually one person who can change them</div>
+  <div class="abs pageno">2 / 7</div>
+</section>
+
+
+<!-- 3 Customer -->
+<section class="slide" data-notes="Meet Jonas Weber, 38, a fictional automation engineer at Brandt Verpackung, a packaging maker with 140 employees. He is the only robot expert for six robots from three brands. He says: I spend more time rewriting robot programs than improving the line. Case one: a new robot joins the line. New brand, new language, an integrator is needed, and it takes weeks before it produces. Case two: a new package format must ship fast. Many program changes on several robots, each coded and tested by hand, while the robots stand idle. Today his company can only wait for Jonas or pay an integrator. Both are slow and expensive." data-restore>
+  <div class="abs section">01<span class="dot">·</span>OUR CUSTOMER</div>
+  <div class="abs title">Jonas keeps six robots running, alone</div>
+  <div class="card lime keep" data-step="1" style="left:80px;top:175px;width:1173px;height:145px">
+    <div class="abs center" style="left:30px;top:28px;width:90px;height:90px;border-radius:50%;background:var(--surface2);border:1.4px solid var(--border);font-size:48px;color:var(--lime)"><span class="ico" style="color:currentColor"><svg stroke="currentColor" fill="none" stroke-width="1.8" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg></span></div>
+    <div class="abs" style="left:145px;top:22px;width:420px"><div style="font-size:30.6px;font-weight:700">Jonas Weber, 38</div><div style="font-size:19.4px;color:var(--muted);margin-top:6px">Automation engineer, packaging maker with 140 staff. The only robot expert: 6 robots, 3 brands.</div></div>
+    <div class="abs" style="left:600px;top:25px;width:3px;height:95px;background:var(--lime)"></div>
+    <div class="abs" style="left:625px;top:30px;width:520px;font-size:27.8px;font-weight:700;color:var(--lime)"><span data-type="“I spend more time rewriting robot programs than improving the line.”"></span></div>
+  </div>
+  <div class="card flip" data-step="2" style="left:80px;top:340px;width:578px;height:235px">
+    <div class="abs" style="left:28px;top:22px;font-size:44px;color:var(--lime)"><span class="ico" style="color:currentColor"><svg stroke="currentColor" fill="none" stroke-width="1.8" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M12 8V4H8"></path><rect width="16" height="12" x="4" y="8" rx="2"></rect><path d="M2 14h2"></path><path d="M20 14h2"></path><path d="M15 13v2"></path><path d="M9 13v2"></path></svg></span></div>
+    <div class="abs" style="left:95px;top:20px"><div class="label" style="color:var(--lime)">Case 1</div><div style="font-size:27.8px;font-weight:700;margin-top:6px">A new robot joins the line</div></div>
+    <div class="abs" style="left:28px;top:110px;font-size:19.4px;color:var(--muted)">New language, integrator needed, weeks before it produces</div>
+    <div class="abs" style="left:28px;top:170px;white-space:nowrap"><span class="chip">RAPID</span><span class="chip">URScript</span><span class="chip">KRL</span><span class="chip warn">+ one more language</span></div>
+  </div>
+  <div class="card flip" data-step="3" style="left:675px;top:340px;width:578px;height:235px">
+    <div class="abs" style="left:28px;top:22px;font-size:44px;color:var(--lime)"><span class="ico" style="color:currentColor"><svg stroke="currentColor" fill="none" stroke-width="1.8" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M16 16h6"></path><path d="M19 13v6"></path><path d="M21 10V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l2-1.14"></path><path d="m7.5 4.27 9 5.15"></path><polyline points="3.29 7 12 12 20.71 7"></polyline><line x1="12" x2="12" y1="22" y2="12"></line></svg></span></div>
+    <div class="abs" style="left:95px;top:20px"><div class="label" style="color:var(--lime)">Case 2</div><div style="font-size:27.8px;font-weight:700;margin-top:6px">A new package must ship fast</div></div>
+    <div class="abs" style="left:28px;top:110px;font-size:19.4px;color:var(--muted)">Each robot changed and tested by hand; robots idle</div>
+    <div class="abs" style="left:28px;top:170px;white-space:nowrap"><span class="chip">Robot 1</span><span class="chip">Robot 2</span><span class="chip">Robot 3</span><span class="chip warn">each changed by hand</span></div>
+  </div>
+  <div class="bar alert" data-step="4" style="top:595px">Today: wait for Jonas, or pay an integrator.&nbsp;<span style="color:var(--coral)">Both are slow and expensive.</span></div>
+  <div class="src" data-step="4">Fictional example, based on our research and team experience</div>
+  <div class="abs pageno">3 / 7</div>
+</section>
+
+
+<!-- 2 Problem -->
+<section class="slide" data-notes="For small and mid-sized manufacturers, Germany's Mittelstand with up to 250 employees, every robot change becomes a project. First, integration and calibration are slow and expensive: calibration, programming and testing before the robot makes a single part. Second, even small updates need an expert, but few SMEs have a robot programmer, and Germany will miss 723,000 skilled workers by 2029. Third, products change often, so new box sizes mean frequent reprogramming. Fourth, every brand speaks its own language: RAPID, URScript, KRL. Three brands, three experts, hours to days per change. Result: robots wait and automation stops paying off. Sources: NIST GCR 24-054, MIT Work of the Future, IW Koeln 2026." data-restore>
+  <div class="abs section">02<span class="dot">·</span>THE PROBLEM</div>
+  <div class="abs title">For small factories, every robot change becomes a project</div>
+    <div class="pain" data-step="1" style="top:215px"><div class="n">1</div><div class="h">Integration and calibration are slow and costly</div><div class="d">before the robot makes a single part</div></div>
+  <div class="pain" data-step="2" style="top:307px"><div class="n">2</div><div class="h">Even small updates need an expert</div><div class="d">723,000 skilled workers missing by 2029</div></div>
+  <div class="pain" data-step="3" style="top:399px"><div class="n">3</div><div class="h">Products change often</div><div class="d">new box sizes mean reprogramming</div></div>
+  <div class="pain" data-step="4" style="top:491px"><div class="n">4</div><div class="h">Every brand speaks its own language</div><div class="d">hours to days per change</div></div>
+  <div class="card slideR keep" data-step="1" style="left:745px;top:215px;width:508px;height:345px">
+    <div class="label" style="color:var(--dim);text-align:center;margin-top:20px">A typical mixed fleet</div>
+    
+    <div class="abs center" style="left:25px;top:55px;width:145px"><svg viewBox="0 0 200 200" width="60" height="60"><g fill="none" stroke="#F3F3EF" stroke-linecap="round"><rect x="55" y="164" width="90" height="20" rx="4" stroke-width="6"/><rect x="82" y="136" width="36" height="28" rx="4" stroke-width="6"/><line x1="100" y1="136" x2="66" y2="76" stroke-width="14"/><line x1="66" y1="76" x2="140" y2="52" stroke-width="10"/><line x1="140" y1="52" x2="140" y2="80" stroke-width="6"/><line x1="128" y1="80" x2="152" y2="80" stroke-width="6"/><line x1="128" y1="80" x2="128" y2="96" stroke-width="6"/><line x1="152" y1="80" x2="152" y2="96" stroke-width="6"/></g><circle cx="100" cy="134" r="9" fill="#0D0E11" stroke="#F3F3EF" stroke-width="5"/><circle cx="66" cy="76" r="9" fill="#0D0E11" stroke="#F3F3EF" stroke-width="5"/></svg><div style="font-size:22px;font-weight:700;margin-top:4px">ABB</div>
+      <div class="chip" style="margin:10px 0 0 0;width:125px">RAPID</div>
+      <div style="font-size:19.4px;color:var(--muted);margin-top:12px"><span class="ico" style="color:var(--coral)"><svg stroke="currentColor" fill="none" stroke-width="1.8" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg></span> own expert</div></div>
+    <div class="abs center" style="left:183px;top:55px;width:145px"><svg viewBox="0 0 200 200" width="60" height="60"><g fill="none" stroke="#F3F3EF" stroke-linecap="round"><rect x="55" y="164" width="90" height="20" rx="4" stroke-width="6"/><rect x="82" y="136" width="36" height="28" rx="4" stroke-width="6"/><line x1="100" y1="136" x2="66" y2="76" stroke-width="14"/><line x1="66" y1="76" x2="140" y2="52" stroke-width="10"/><line x1="140" y1="52" x2="140" y2="80" stroke-width="6"/><line x1="128" y1="80" x2="152" y2="80" stroke-width="6"/><line x1="128" y1="80" x2="128" y2="96" stroke-width="6"/><line x1="152" y1="80" x2="152" y2="96" stroke-width="6"/></g><circle cx="100" cy="134" r="9" fill="#0D0E11" stroke="#F3F3EF" stroke-width="5"/><circle cx="66" cy="76" r="9" fill="#0D0E11" stroke="#F3F3EF" stroke-width="5"/></svg><div style="font-size:22px;font-weight:700;margin-top:4px">UR</div>
+      <div class="chip" style="margin:10px 0 0 0;width:125px">URScript</div>
+      <div style="font-size:19.4px;color:var(--muted);margin-top:12px"><span class="ico" style="color:var(--coral)"><svg stroke="currentColor" fill="none" stroke-width="1.8" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg></span> own expert</div></div>
+    <div class="abs center" style="left:341px;top:55px;width:145px"><svg viewBox="0 0 200 200" width="60" height="60"><g fill="none" stroke="#F3F3EF" stroke-linecap="round"><rect x="55" y="164" width="90" height="20" rx="4" stroke-width="6"/><rect x="82" y="136" width="36" height="28" rx="4" stroke-width="6"/><line x1="100" y1="136" x2="66" y2="76" stroke-width="14"/><line x1="66" y1="76" x2="140" y2="52" stroke-width="10"/><line x1="140" y1="52" x2="140" y2="80" stroke-width="6"/><line x1="128" y1="80" x2="152" y2="80" stroke-width="6"/><line x1="128" y1="80" x2="128" y2="96" stroke-width="6"/><line x1="152" y1="80" x2="152" y2="96" stroke-width="6"/></g><circle cx="100" cy="134" r="9" fill="#0D0E11" stroke="#F3F3EF" stroke-width="5"/><circle cx="66" cy="76" r="9" fill="#0D0E11" stroke="#F3F3EF" stroke-width="5"/></svg><div style="font-size:22px;font-weight:700;margin-top:4px">KUKA</div>
+      <div class="chip" style="margin:10px 0 0 0;width:125px">KRL</div>
+      <div style="font-size:19.4px;color:var(--muted);margin-top:12px"><span class="ico" style="color:var(--coral)"><svg stroke="currentColor" fill="none" stroke-width="1.8" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg></span> own expert</div></div>
+    <div class="abs" data-step="5" style="left:0;top:290px;width:508px;text-align:center;font-size:20.8px;font-weight:700;color:var(--coral)">3 brands = 3 languages, 3 tools, 3 experts</div>
+  </div>
+  <div class="hl" data-only="2" style="left:768px;top:410px;width:462px;height:44px"></div>
+  <div class="hl" data-only="4" style="left:768px;top:364px;width:462px;height:50px"></div>
+  <div class="bar alert" data-step="6" style="top:595px">Result: robots wait, launches slip, and&nbsp;<span style="color:var(--coral)">automation stops paying off.</span></div>
+  <div class="src" data-step="6">Sources: NIST GCR 24-054 (2024); MIT Work of the Future; IW Köln 2026</div>
+  <div class="abs pageno">4 / 7</div>
+</section>
+
+
+<!-- 4 Discovery -->
+<section class="slide" data-notes="Our discovery led to three findings. First, big vendors serve big companies: Siemens, ABB and KUKA offer AI assistants, but cloud-based, one brand each, and built for firms with engineering teams. So our niche is smaller firms that need a flexible, local solution. Second, German firms want data on site: 64 percent see cloud AI as a security risk and 78 percent say Germany relies too much on US clouds, yet 42 percent already use cloud AI. So: local first, cloud optional. Third, experts stay essential: a new gripper still needs hands-on work. So we make experts faster, not replace them. Sources: Bitkom Cloud Report 2026, vendor announcements, our RoboDK prototype." data-restore>
+  <div class="abs section">03<span class="dot">·</span>DISCOVERY</div>
+  <div class="abs title">Three findings shaped our solution</div>
+  <div class="card find" data-step="1" style="left:80px"><div class="no">1</div><div class="h">Big vendors serve big companies</div><div class="d">AI assistants exist, but cloud-based, one brand each, for large firms</div><div class="so"><b>So:</b> our niche is smaller firms that need a local solution</div></div>
+  <div class="card find" data-step="2" style="left:481px"><div class="no">2</div><div class="h">German firms want data on site</div>
+    <div class="stat"><div class="big" data-count="64" data-suffix="%">0%</div><div class="l">see cloud AI as a security risk</div></div>
+    <div class="stat"><div class="big" data-count="78" data-suffix="%">0%</div><div class="l">say Germany relies too much on US clouds</div></div>
+    <div class="stat"><div class="big" data-count="42" data-suffix="%">0%</div><div class="l">already use cloud AI</div></div>
+    <div class="so"><b>So:</b> local first, cloud optional</div></div>
+  <div class="card find" data-step="3" style="left:882px"><div class="no">3</div><div class="h">Experts stay essential</div><div class="d">Routine changes can be sped up; a new gripper still needs hands-on work</div><div class="so"><b>So:</b> make experts faster, not replace them</div></div>
+  <div class="bar good" data-step="4" style="top:595px">Outcome: a&nbsp;<span style="color:var(--lime)">local AI agent with tested tools</span>&nbsp;that makes experts much faster</div>
+  <div class="src" data-step="4">Sources: own RoboDK prototype; Bitkom Cloud Report 2026; Siemens, ABB, KUKA announcements 2025–26</div>
+  <div class="abs pageno">5 / 7</div>
+</section>
+
+
+<!-- ARCH Solution architecture, step by step -->
+<section class="slide" id="flow" data-notes="Here is how the chain works, step by step. One: Jonas types the task in plain words. Two: a local AI model reads it and picks one of our tested tools, such as stack, with its settings. Three: the tool turns this choice into exact robot commands. Four: safety guards check reach, limits and speed for every move. Five: RoboDK simulates the moves and reports problems back, so the model can correct them. Six: Jonas watches the 3D run and confirms, and RoboDK translates the program for each brand. Everything runs offline, on site." data-restore>
+  <div class="abs section">04<span class="dot">·</span>OUR SOLUTION</div>
+  <div class="abs title">A local AI agent: Jonas says what, the robots do it safely</div>
+  <div class="card" style="left:80px;top:175px;width:1173px;height:365px;background:#121418"></div>
+  <div class="abs label" style="left:105px;top:190px;color:var(--lime)">On site · runs offline</div>
+  <div class="grp" style="left:275px;top:232px">AGENT</div><div class="grp" style="left:575px;top:232px">TOOL SERVER (OUR CODE)</div><div class="grp" style="left:885px;top:232px">ROBODK + ROBOTS</div>
+  <svg class="abs" viewBox="0 0 1333 750" width="1333" height="750" style="left:0;top:0;pointer-events:none">
+    <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10z" fill="#A9C94F"/></marker>
+      <marker id="al" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#C8F560"/></marker></defs>
+    <g data-step="1" stroke="#A9C94F" stroke-width="2" fill="none"><line x1="232" y1="325" x2="273" y2="325" marker-start="url(#ah)" marker-end="url(#ah)"/></g>
+    <g data-step="2" stroke="#A9C94F" stroke-width="2" fill="none"><line x1="370" y1="372" x2="370" y2="428" marker-end="url(#ah)"/><line x1="420" y1="428" x2="420" y2="372" marker-end="url(#ah)"/></g>
+    <g data-step="3" stroke="#A9C94F" stroke-width="2" fill="none"><line x1="517" y1="325" x2="573" y2="325" marker-start="url(#ah)" marker-end="url(#ah)"/></g>
+    <g data-step="4" stroke="#C8F560" stroke-width="2" fill="none"><line x1="700" y1="372" x2="700" y2="428" marker-end="url(#al)"/></g>
+    <g data-step="5" stroke="#A9C94F" stroke-width="2" fill="none"><line x1="827" y1="475" x2="883" y2="475" marker-start="url(#ah)" marker-end="url(#ah)"/></g>
+    <g data-step="6" stroke="#A9C94F" stroke-width="2" fill="none"><line x1="1010" y1="428" x2="1010" y2="372" stroke-dasharray="6 5" marker-end="url(#ah)"/></g>
+  </svg>
+  <div class="box center" data-step="1" style="left:100px;top:280px;width:130px;height:90px;padding:8px"><div style="width:30px;height:30px;color:var(--text)"><span class="ico" style="color:currentColor"><svg stroke="currentColor" fill="none" stroke-width="1.8" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="24" width="24" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="8" r="5"></circle><path d="M20 21a8 8 0 0 0-16 0"></path></svg></span></div><b style="font-size:22px">Jonas</b><i class="num">1</i></div>
+  <div class="box" data-step="1" style="left:275px;top:280px;width:240px;height:90px"><b>Agent app</b><span>chat + tool routing</span></div>
+  <div class="box" data-step="2" style="left:275px;top:430px;width:240px;height:90px"><b>Local AI model</b><span>picks a tool + settings</span><i class="num">2</i></div>
+  <div class="fl" data-step="2" style="left:315px;top:388px;width:45px;text-align:right">ask</div><div class="fl" data-step="2" style="left:430px;top:388px">pick</div>
+  <div class="box" data-step="3" style="left:575px;top:280px;width:250px;height:90px"><b>Tested tools</b><span>pick, place, stack, home</span><i class="num">3</i></div>
+  <div class="box" data-step="4" style="left:575px;top:430px;width:250px;height:90px;border-color:var(--lime)"><b>Safety guards</b><span>reach, limits, speed</span><i class="num">4</i></div>
+  <div class="fl" data-step="4" style="left:710px;top:380px;font-weight:700;color:var(--lime);font-size:17px;line-height:1.1">every move<br>checked</div>
+  <div class="box" data-step="5" style="left:885px;top:430px;width:250px;height:90px"><b>RoboDK</b><span>simulates + reports back</span><i class="num">5</i></div>
+  <div class="box" data-step="6" style="left:885px;top:280px;width:250px;height:90px;border-style:dashed"><b>Real robots</b><span>ABB · UR · KUKA</span><i class="num">6</i></div>
+  <div class="fl" data-step="6" style="left:1020px;top:388px">translates per brand</div>
+  <div class="travel" id="dot" style="offset-path:path('M232 325 L700 325 L700 475 L1010 475 L1010 325')"></div>
+  <div class="stepcap" data-only="1"><i>1</i>Jonas types the task in plain words</div><div class="stepcap" data-only="2"><i>2</i>A local AI model picks a tested tool and its settings</div><div class="stepcap" data-only="3"><i>3</i>The tool turns this into exact robot commands</div><div class="stepcap" data-only="4"><i>4</i>Safety guards check reach, limits and speed for every move</div><div class="stepcap" data-only="5"><i>5</i>RoboDK simulates and reports problems back, so the agent can fix them</div><div class="stepcap" data-only="6"><i>6</i>Jonas confirms; RoboDK translates the program per brand and the robot runs</div>
+  <div data-step="7" style="display:none"></div>
+  <div class="abs label" data-step="8" style="left:80px;top:565px;color:var(--dim)">Benefits</div>
+  <div class="abs" data-step="8" style="left:0;top:0;width:1333px;height:750px;pointer-events:none">
+    <div class="ben tick" style="left:80px;top:600px"><span class="ico" style="color:var(--lime)"><svg stroke="currentColor" fill="none" stroke-width="1.8" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M20 6 9 17l-5-5"></path></svg></span> Experts faster</div><div class="ben tick" style="left:340px;top:600px"><span class="ico" style="color:var(--lime)"><svg stroke="currentColor" fill="none" stroke-width="1.8" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M20 6 9 17l-5-5"></path></svg></span> Any brand</div><div class="ben tick" style="left:600px;top:600px"><span class="ico" style="color:var(--lime)"><svg stroke="currentColor" fill="none" stroke-width="1.8" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M20 6 9 17l-5-5"></path></svg></span> Data on site</div><div class="ben tick" style="left:80px;top:642px"><span class="ico" style="color:var(--lime)"><svg stroke="currentColor" fill="none" stroke-width="1.8" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M20 6 9 17l-5-5"></path></svg></span> All logged</div><div class="ben tick" style="left:340px;top:642px"><span class="ico" style="color:var(--lime)"><svg stroke="currentColor" fill="none" stroke-width="1.8" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M20 6 9 17l-5-5"></path></svg></span> Jonas confirms</div><div class="ben tick" style="left:600px;top:642px"><span class="ico" style="color:var(--lime)"><svg stroke="currentColor" fill="none" stroke-width="1.8" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M20 6 9 17l-5-5"></path></svg></span> Less idle time</div>
+  </div>
+  <div class="abs pageno">6 / 7</div>
+</section>
+
+
+<!-- FLOW Worked example -->
+<section class="slide" data-notes="Let's run Jonas's second case, a new package format. Step one: he types, stack the new boxes four by three, two layers. Step two: the model picks the stack tool with these settings. Step three: the guards check every move. Step four: the simulation finds one slot out of reach; the agent shifts the pattern slightly and tests again, and now everything passes. Step five: Jonas watches the 3D run and confirms. Step six: RoboDK writes the program in each robot's language. This is an illustrative example, not a measured result." data-restore>
+  <div class="abs section">04<span class="dot">·</span>OUR SOLUTION</div>
+  <div class="abs title">Example: a new box format, from one sentence to six steps</div>
+  <div class="abs" style="left:80px;top:150px"><span class="chip warn" style="height:30px;font-size:15.3px">Illustrative example</span></div>
+  
+  <div class="card wf" data-step="1" style="left:80px;top:205px">
+    <div class="n">1</div><div class="h">Jonas asks</div><div class="body"><div class="bub"><span data-type="“Stack the new boxes 4 by 3, two layers.”"></span></div></div></div>
+  <div class="card wf" data-step="2" style="left:481px;top:205px">
+    <div class="n">2</div><div class="h">Model picks a tool</div><div class="body"><div class="mono">stack(pattern = 4×3,<br>layers = 2, robot = KUKA)</div></div></div>
+  <div class="card wf" data-step="3" style="left:882px;top:205px">
+    <div class="n">3</div><div class="h">Guards check</div><div class="body"><div class="ok">✓ reach &nbsp; ✓ limits &nbsp; ✓ speed</div></div></div>
+  <div class="card wf lime" data-step="4" style="left:80px;top:410px">
+    <div class="n">4</div><div class="h">Simulate and fix</div><div class="body"><div class="bad">✗ slot 12 out of reach</div><div class="ok" style="margin-top:6px">↻ pattern shifted 5 cm · ✓ all slots</div></div></div>
+  <div class="card wf" data-step="5" style="left:481px;top:410px">
+    <div class="n">5</div><div class="h">Jonas confirms</div><div class="body"><div class="d">Watches the 3D run, then clicks</div><span class="chip" style="margin-top:8px;background:var(--lime);color:var(--onlime);font-weight:700">Confirm</span></div></div>
+  <div class="card wf" data-step="6" style="left:882px;top:410px">
+    <div class="n">6</div><div class="h">Robots updated</div><div class="body"><div style="white-space:nowrap"><span class="chip">RAPID</span><span class="chip">URScript</span><span class="chip">KRL</span></div></div></div>
+  <svg class="abs" viewBox="0 0 1333 750" width="1333" height="750" style="left:0;top:0;pointer-events:none">
+    <g stroke="#A9C94F" stroke-width="2" fill="none">
+      <line data-step="2" x1="453" y1="290" x2="478" y2="290" marker-end="url(#ah2)"/><line data-step="3" x1="854" y1="290" x2="879" y2="290" marker-end="url(#ah2)"/>
+      <path data-step="4" d="M1066 390 V400 H266 V408" marker-end="url(#ah2)"/>
+      <line data-step="5" x1="453" y1="495" x2="478" y2="495" marker-end="url(#ah2)"/><line data-step="6" x1="854" y1="495" x2="879" y2="495" marker-end="url(#ah2)"/></g>
+    <defs><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#A9C94F"/></marker></defs>
+  </svg>
+  <div class="hl" data-only="4" style="left:80px;top:410px;width:373px;height:185px"></div>
+  <div class="bar good" data-step="7" style="top:610px">Before: every robot changed by hand.&nbsp;<span style="color:var(--lime)">Now: Jonas reviews and confirms.</span></div>
+  <div class="abs pageno">7 / 7</div>
+</section>
+
+
+</div></div>
+<div id="timer">05:00</div>
+<div id="notes"><div class="head"><span>SPEAKER NOTES</span><span id="notes-pos"></span></div><div id="notes-text"></div></div>
+<div id="help">→ / Space next · ← back · N notes · T timer · F fullscreen</div>
+
+<script>
+/* ===== engine (keep as is; add slide-specific actions in onStep) ===== */
+const TALK_SECONDS = 300; // set to the talk length incl. demo, e.g. 240 for 4 minutes
+const ALL = /[?&]all\b/.test(location.search);
+const QSTEP = new URLSearchParams(location.search).get("step");
+const INSTANT = ALL || QSTEP !== null;
+if (INSTANT) document.body.classList.add("qa");
+const slides = [...document.querySelectorAll(".slide")];
+const stage = document.getElementById("stage");
+let cur = 0, step = 0;
+
+function fit() { stage.style.transform = `scale(${Math.min(innerWidth / 1333, innerHeight / 750)})`; }
+addEventListener("resize", fit); fit();
+const maxStep = (sl) => Math.max(0, ...[...sl.querySelectorAll("[data-step]")].map(e => +e.dataset.step));
+
+function typeText(el) {
+  if (el.dataset.typing === "1") return;
+  el.dataset.typing = "1"; el.classList.add("typed"); el.classList.remove("done");
+  const txt = el.dataset.type; let i = 0;
+  if (INSTANT) { el.textContent = txt; el.classList.add("done"); return; }
+  el.textContent = "";
+  const t = setInterval(() => { el.textContent = txt.slice(0, ++i); if (i >= txt.length) { clearInterval(t); el.classList.add("done"); } }, 28);
+}
+function countUp(el) {
+  if (el.dataset.counted === "1") return;
+  el.dataset.counted = "1";
+  const target = +el.dataset.count, suf = el.dataset.suffix || "", t0 = performance.now(), dur = 1100;
+  if (INSTANT) { el.textContent = target + suf; return; }
+  const tick = (now) => { const p = Math.min(1, (now - t0) / dur); el.textContent = Math.round(target * (1 - Math.pow(1 - p, 3))) + suf; if (p < 1) requestAnimationFrame(tick); };
+  requestAnimationFrame(tick);
+}
+
+/* Slide-specific actions: called after every render. */
+function onStep(sl, step) {
+  const intro = sl.querySelector("#intro");
+  if (intro) { intro.classList.toggle("intro", step === 0); }
+  if (sl.id === "flow") document.getElementById("dot").classList.toggle("go", step === 3 && !INSTANT);
+}
+
+function render() {
+  slides.forEach((s, i) => s.classList.toggle("active", i === cur));
+  const sl = slides[cur], m = maxStep(sl);
+  sl.querySelectorAll("[data-step]").forEach(e => {
+    const on = +e.dataset.step <= step;
+    if (on && !e.classList.contains("shown")) {
+      e.classList.add("shown");
+      if (e.matches("[data-count]")) countUp(e);
+      e.querySelectorAll("[data-count]").forEach(countUp);
+      e.querySelectorAll("[data-type]").forEach(typeText);
+      e.querySelectorAll(".tick").forEach((t, k) => setTimeout(() => t.classList.add("shown"), INSTANT ? 0 : 250 + k * 350));
+    } else if (!on) {
+      e.classList.remove("shown", "dim");
+      e.querySelectorAll("[data-count]").forEach(c => { c.dataset.counted = "0"; c.textContent = "0" + (c.dataset.suffix || ""); });
+      e.querySelectorAll("[data-type]").forEach(c => { c.dataset.typing = "0"; c.textContent = ""; });
+      e.querySelectorAll(".tick").forEach(t => t.classList.remove("shown"));
+    }
+  });
+  const restore = sl.hasAttribute("data-restore") && step === m;
+  sl.querySelectorAll("[data-step]").forEach(e => {
+    const s = +e.dataset.step;
+    e.classList.toggle("dim", !ALL && !restore && s > 0 && s < step && !e.closest(".keep"));
+  });
+  sl.querySelectorAll("[data-only]").forEach(e => e.classList.toggle("on", !ALL && +e.dataset.only === step));
+  onStep(sl, step);
+  document.getElementById("progress").style.width = ((cur + (m ? step / m : 1)) / slides.length * 100) + "%";
+  document.getElementById("notes-text").textContent = sl.dataset.notes || "";
+  document.getElementById("notes-pos").textContent = `${cur + 1} / ${slides.length} · step ${step}/${m}`;
+  history.replaceState(null, "", location.search + "#" + (cur + 1));
+}
+
+function enterSlide(i, atEnd) {
+  cur = Math.max(0, Math.min(slides.length - 1, i));
+  const sl = slides[cur];
+  sl.querySelectorAll("[data-step]").forEach(e => e.classList.remove("shown", "dim"));
+  sl.querySelectorAll("[data-count]").forEach(c => { c.dataset.counted = "0"; });
+  sl.querySelectorAll("[data-type]").forEach(c => { c.dataset.typing = "0"; c.textContent = ""; });
+  sl.querySelectorAll(".tick").forEach(t => t.classList.remove("shown"));
+  step = (atEnd || ALL) ? maxStep(sl) : 0;
+  const intro = sl.querySelector("#intro");
+  if (intro && step === 0) [intro, ...intro.querySelectorAll("*")].forEach(x => { x.style.animation = "none"; void x.offsetWidth; x.style.animation = ""; });
+  render();
+}
+function next() { if (step < maxStep(slides[cur])) { step++; render(); } else if (cur < slides.length - 1) enterSlide(cur + 1); }
+function prev() { if (step > 0) { step--; render(); } else if (cur > 0) enterSlide(cur - 1, true); }
+
+addEventListener("keydown", (e) => {
+  if (["ArrowRight", "PageDown", " ", "Enter"].includes(e.key)) { e.preventDefault(); next(); }
+  else if (["ArrowLeft", "PageUp", "Backspace"].includes(e.key)) { e.preventDefault(); prev(); }
+  else if (e.key === "n" || e.key === "N") document.getElementById("notes").classList.toggle("on");
+  else if (e.key === "t" || e.key === "T") toggleTimer();
+  else if (e.key === "f" || e.key === "F") { if (!document.fullscreenElement) document.documentElement.requestFullscreen?.(); else document.exitFullscreen?.(); }
+  else if (e.key === "Home") enterSlide(0);
+});
+stage.addEventListener("click", (e) => { if (e.target.closest(".question, .marker")) return; next(); });
+document.querySelectorAll(".question").forEach(q => q.addEventListener("click", async (e) => {
+  e.stopPropagation();
+  try { await navigator.clipboard.writeText(q.dataset.q); } catch (_) {}
+  const c = q.parentElement.querySelector(".copied"); if (c) { c.classList.add("on"); setTimeout(() => c.classList.remove("on"), 1200); }
+}));
+
+let tStart = null, tInt = null;
+function toggleTimer() {
+  const el = document.getElementById("timer");
+  if (tInt) { clearInterval(tInt); tInt = null; el.classList.remove("on"); return; }
+  tStart = Date.now(); el.classList.add("on");
+  tInt = setInterval(() => { const left = TALK_SECONDS - Math.floor((Date.now() - tStart) / 1000), a = Math.abs(left); el.textContent = (left < 0 ? "-" : "") + String(Math.floor(a / 60)).padStart(2, "0") + ":" + String(a % 60).padStart(2, "0"); el.classList.toggle("late", left < 60); }, 250);
+}
+
+const start = Math.max(1, parseInt(location.hash.slice(1)) || 1) - 1;
+enterSlide(start);
+if (QSTEP !== null) { step = Math.min(+QSTEP, maxStep(slides[cur])); render(); }
+</script>
+</body>
+</html>
+
+</body></html>

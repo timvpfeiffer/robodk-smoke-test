@@ -1,0 +1,23 @@
+{
+  "_note": "Smoke-test mini catalog. Specs from vendor data sheets as remembered, NOT verified (backlog P-01). price_eur values are PLACEHOLDERS (rough list-price order of magnitude, robot incl. controller / gripper incl. control), NOT verified quotes.",
+  "robots": [
+    {"id": "ur3e", "name": "Universal Robots UR3e", "type": "cobot", "payload_kg": 3.0, "reach_mm": 500,
+     "price_eur": 23000, "file": null, "ready_joints": [0, -90, 90, -90, -90, 0]},
+    {"id": "ur5e", "name": "Universal Robots UR5e", "type": "cobot", "payload_kg": 5.0, "reach_mm": 850,
+     "price_eur": 30000, "file": "~/Documents/RoboDK/UR5e.robot",
+     "ready_joints": [0, -90, 90, -90, -90, 0]},
+    {"id": "crb15000_10", "name": "ABB GoFa CRB 15000-10", "type": "cobot", "payload_kg": 10.0, "reach_mm": 1520,
+     "price_eur": 42000, "file": "~/Documents/RoboDK/ABB-CRB-15000-10.robot",
+     "ready_joints": [0, 0, 0, 0, 90, 0]},
+    {"id": "irb4600_20", "name": "ABB IRB 4600-20/2.50", "type": "industrial", "payload_kg": 20.0, "reach_mm": 2510,
+     "price_eur": 70000, "file": null, "ready_joints": [0, 0, 0, 0, 90, 0]}
+  ],
+  "grippers": [
+    {"id": "vacuum_80", "name": "Vacuum gripper, 80x80 mm pad", "weight_kg": 0.6, "max_load_kg": 3.0,
+     "price_eur": 1500, "needs": "flat closed top surface >= 80x80 mm (cardboard OK)", "side_clearance_mm": 0,
+     "min_top_mm": 80, "length_mm": 120},
+    {"id": "fingers_120", "name": "Two-finger gripper, 120 mm stroke", "weight_kg": 1.0, "max_load_kg": 5.0,
+     "price_eur": 4500, "needs": "box width 30-120 mm and >= 15 mm free space on both gripped sides",
+     "side_clearance_mm": 15, "max_width_mm": 120, "length_mm": 150}
+  ]
+}
